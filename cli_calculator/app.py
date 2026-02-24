@@ -10,9 +10,6 @@ def get_number(prompt):
         except ValueError:
             print("Invalid input. Please enter a number.")
 
-# number1 = float(input("Enter first number: "))
-# number2 = float(input("Enter second number: "))
-
 def get_operation():
     """Gets valid operation from user with validation."""
     valid_ops = {'+', '-', '*', '/'}
@@ -21,9 +18,6 @@ def get_operation():
         if op in valid_ops:
             return op
         print("Invalid operation. Use only +, -, *, or /.")
-        
-# operation = input("Enter operation (+, -, *, /): ")
-
 
 
 def calculate(num1, num2, operation):
@@ -63,20 +57,3 @@ def main():
     print("Thanks for using the calculator. Goodbye!")
 
 main()
-
-# if operation == "+":
-#     result = F"{number1} + {number2} = {number1 + number2}"
-# elif operation == "-":
-#     result = number1 - number2
-# elif operation == "*":
-#     result = number1 * number2
-# elif operation == "/":
-#     if number2 != 0:
-#         result = number1 / number2
-#         result = f"{number1} {operation} {number2} = {result:.10g}\n"
-#     else:
-#         result = "Error: Division by zero"
-# else:
-#     result = "Error: Invalid operation" 
-    
-# print(f"Result: {result}")
