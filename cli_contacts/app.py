@@ -1,3 +1,4 @@
+import ast
 from datetime import datetime
 
 contacts = []
@@ -10,6 +11,11 @@ menu_items = (
     "Delete Contact",
     "Exit"
 )
+
+keys = ["name", "phone", "email", "address", "notes", "added"]
+
+contact =  dict.fromkeys(keys)
+
 def normalize(name: str):
     return name.strip().lower()
 
@@ -36,46 +42,21 @@ def get_updated_field(field, current, optional=False):
         return value or None
     return value
 
-def add_contact():
+def add_contact(contacts):
     """Adds a new contact to the contacts list."""
-    # name = input("Enter contact name: ").strip()
-    # phone = input("Enter phone number: ").strip()
-    # email = input("Enter email (optional): ").strip()
-    # address = input("Enter address (optional): ").strip() or None
-    # notes = input("Enter notes (optional): ").strip() or None
-    # added = datetime.now().strftime("%Y-%m-%d")
     
-    name = get_field("name")
-    phone = get_field("phone number")
-    email = get_field("email")
-    address = get_optional_field("address")
-    notes = get_optional_field("notes")
-    added = datetime.now().strftime("%Y-%m-%d")
-    
-    if name and phone:
-        contacts.append([name, phone, email, address, notes, added])
-        print(f"Contact '{name}' added successfully.")
-    else:
-        print("Name and phone number cannot be empty.") 
+    for key in keys:
+        if key in ["name", "phone", "email"]:
+            contact[key] = get_field(key)
+        elif key == "added":
+            contact[key] = datetime.now().strftime("%Y-%m-%d")
+        else:
+            contact[key] = get_optional_field(key)  
 
-       
-# def view_contacts():
-#     """Display all contacts"""
-#     if not contacts:
-#         print("📭 No contacts found.")
-#         return
-    
-#     print("\n" + "="*80)
-#     print("📱 CONTACT LIST")
-#     print("="*80)
-#     print(f"{'No.':<3} {'Name':<20} {'Phone':<15} {'Email':<20} {'Added':<10}")
-#     print("-"*80)
-#     for i, contact in enumerate(contacts, 1):
-#         name = contact[0]
-#         phone = contact[1]
-#         email = contact[2] if contact[2] else ""
-#         added = contact[5]
-#         print(f"{i:<3} {name:<20} {phone:<15} {email:<20} {added[:10]}")
+    contacts.append(contact.copy())
+    save_contacts(contacts, "data.txt")
+    print(f"Contact '{contact['name']}' added successfully.")
+
 
 def data_table(contacts, title):
 
@@ -84,16 +65,18 @@ def data_table(contacts, title):
     print("="*80)
     print(f"{'No.':<3} {'Name':<20} {'Phone':<15} {'Email':<20} {'Added':<10}")
     print("-"*80)
-        
+    
+    # 
+    results = []
     for i, contact in enumerate(contacts, 1):
-        name = contact[0]
-        phone = contact[1]
-        email = contact[2]
-        added = contact[5]
+        for key in keys:
+            if key in ["name", "phone", "email", "added"]:
+                results.append(contact[key])
 
-        print(f"{i:<3} {name:<20} {phone:<15} {email:<20} {added[:10]}")
+        print(f"{i:<3} {results[0]:<20} {results[1]:<15} {results[2]:<20} {results[3][:10]}")
+        results.clear()
 
-def view_contacts():
+def view_contacts(contacts):
     """Display all contacts"""
     if not contacts:
         print("📭 No contacts found.")
@@ -101,36 +84,27 @@ def view_contacts():
     data_table(contacts, 'contact list')
 
 
-def search_contact(search_term):
+def search_contact(contacts):
     """Search for contacts by name, phone, or email"""
-    results = []
-    search_term = search_term.lower()
+    
+    search_results = []
+    search_term = input("Enter name, phone, or email to search: ")
+    search_term = normalize(search_term)
     
     for contact in contacts:
-        # Safe access with check for None
-        c_name = contact[0].lower()
-        c_phone = contact[1].lower()
-        c_email = contact[2].lower() if contact[2] else ""
-        if (search_term in c_name or
-                search_term in c_phone or
-                search_term in c_email):
-            results.append(contact)
-
-    if not results:
+        for key in contact.keys():
+            if key in ["name", "phone", "email"]:
+                if search_term in contact[key].lower():
+                    search_results.append(contact)
+                    break
+        
+    if not search_results:
         print("🔍 No contacts found matching your search.")
         return
     
-    data_table(results, 'SEARCH RESULTS')
-    # print("\n" + "="*80)
-    # print("📱 SEARCH RESULTS")
-    # print("="*80)
-    # print(f"{'No.':<3} {'Name':<20} {'Phone':<15} {'Email':<20}")
-    # print("-"*80)
-    # for i, contact in enumerate(results, 1):
-    #     email = contact[2] if contact[2] else ""
-    #     print(f"{i:<3} {contact[0]:<20} {contact[1]:<15} {email:<20}")
+    data_table(search_results, 'SEARCH RESULTS')
         
-def edit_contact():
+def edit_contact(contacts):
     """Edits an existing contact."""
 
     if not contacts:
@@ -151,21 +125,22 @@ def edit_contact():
     contact = contacts[idx]
     
     print("Leave blank to keep current")
-    contact[0] = get_updated_field("Name", contact[0])
-    contact[1] = get_updated_field("Phone", contact[1])
-    contact[2] = get_updated_field("Email", contact[2])
-    contact[3] = get_updated_field("Address", contact[3], True)
-    contact[4] = get_updated_field("Notes", contact[4], True)
-    contact[5] = datetime.now().strftime("%Y-%m-%d")
+    contact['name'] = get_updated_field("Name", contact['name'])
+    contact['phone'] = get_updated_field("Phone", contact['phone'])
+    contact['email'] = get_updated_field("Email", contact['email'])
+    contact['address'] = get_updated_field("Address", contact['address'], True)
+    contact['notes'] = get_updated_field("Notes", contact['notes'], True)
+    contact['added'] = datetime.now().strftime("%Y-%m-%d")
 
-    print(f"✅ Contact '{contact[0]}' updated successfully!") 
+    print(f"✅ Contact '{contact['name']}' updated successfully!") 
 
 
-def delete_contact(contact_id_str):
+def delete_contact(contacts):
     """Delete a contact by ID"""
     if not contacts:
         print("❌ No contacts to delete.")
         return
+    contact_id_str = input("Enter the contact ID to delete: ").strip()
     try:
         contact_id = int(contact_id_str)
         if contact_id < 1 or contact_id > len(contacts):
@@ -175,9 +150,15 @@ def delete_contact(contact_id_str):
         print("❌ Please enter a valid number.")
         return
     
-    deleted_contact = contacts.pop(contact_id - 1)
+    confirm = input(f"Delete '{contact_id}'? (y/n): ").strip().lower()
+    if confirm == 'y':
+        # del contacts[int(contact_id_str) - 1]
+        # print(f"🗑 Contact '{contact_id}' deleted!")
+        deleted_contact = contacts.pop(contact_id - 1)
+        print(f"🗑 Contact '{deleted_contact['name']}' deleted successfully!")
+    else:
+        print("Cancelled.")
 
-    print(f"🗑 Contact '{deleted_contact[0]}' deleted successfully!")
 
 def display_menu():
     """Displays the menu options."""
@@ -187,6 +168,28 @@ def display_menu():
         
     return input(f"Enter your choice (1-{len(menu_items)}): ").strip()
 
+def save_contacts(contacts, db_name='data.txt'):
+    with open(db_name, 'w') as f:
+        for item in contacts:
+            data_string = str(item)
+            # f.write(data_string)
+            f.write(data_string+'\n')
+
+def load_contacts(db_name: str):
+    """Load contacts from file."""
+    try:
+        results = []
+        with open(db_name, 'r') as f:
+            while f:
+                line = f.readline()
+                if line == "":
+                    break
+                item = ast.literal_eval(str(line))
+                # item = str(line)
+                results.append(item)
+            return results
+    except (FileNotFoundError, EOFError):
+        return []
 
 def main():
     """Main contact manager loop."""
@@ -195,28 +198,19 @@ def main():
         print("\n" + "="*60)
         print("📱 Simple Command-Line Contact Manager")
         print("="*60)
-     
-        # display_menu()
-        
-        # choice = input(f"Enter your choice (1-{len(menu_items)}): ").strip()
-
+        contacts = load_contacts("data.txt")
         match display_menu():
             case '1':
-                add_contact()
+                add_contact(contacts)
             case '2':
-                view_contacts()
+                view_contacts(contacts)
             case '3':
-                search_term = input("Enter name, phone, or email to search: ").strip()
-                search_contact(search_term)
+                search_contact(contacts)
             case '4':
-
-                edit_contact()
+                edit_contact(contacts)
             case '5':
-
-                id_str = input("Enter the contact ID to delete: ").strip()
-                delete_contact(id_str)
+                delete_contact(contacts)
             case '6':
-
                 print("👋 Thank you for using Phone Book CLI. Goodbye!")
                 break
             case _:

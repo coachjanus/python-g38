@@ -1,0 +1,3 @@
+{'name': 'tom', 'phone': '123', 'email': 'tom@test.com', 'address': 'foo', 'notes': 'bar', 'added': '2026-03-03'}
+{'name': 'mary', 'phone': '222', 'email': 'mary@test.com', 'address': 'foom', 'notes': 'baz', 'added': '2026-03-03'}
+{'name': 'cat', 'phone': '7777', 'email': 'cat@my.cat', 'address': 'cat', 'notes': 'cat', 'added': '2026-03-03'}
