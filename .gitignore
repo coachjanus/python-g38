@@ -18,6 +18,11 @@ dist
 build
 coverage
 *.env
+.venv
+*.venv
+*.virtualenv
+*.virtualenvs
+*.pyc
 *.local
 *.secret
 *.key
