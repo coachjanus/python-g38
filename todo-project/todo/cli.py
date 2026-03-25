@@ -1,82 +1,50 @@
 
-# from .models import TodoList
-from .todo_list import TodoList
 
-def display_menu():
-    print("\n--- To-Do App ---")
-    print("1. View All Tasks")
-    print("2. Add New Task")
-    print("3. Mark Task as Completed")
-    print("4. Remove Task")
-    print("5. Exit")
-    
+import typer
+from .ui import UI
 
-def app():
-    # task = Task(1, "Todo something", True)
-    # print(task)
-    todo_list = TodoList()
-    # todo_list.add_task("Todo something")
-    # todo_list.add_task("Todo something other")
+app = typer.Typer()
+
+@app.command()
+def init():
+    """Initialize the todo CLI application."""
+    print("Todo CLI Application Initialized")
+
+@app.command()
+def run():
+    ui = UI()
     
-    # # print(todo_list.list_tasks())
-    # tasks = todo_list.list_tasks()
-    # for task in tasks:
-    #     print(task)
-        
-    # todo_list.mark_completed(1)
-    # tasks = todo_list.list_tasks()
-    # for task in tasks:
-    #     print(task)
-        
-    # todo_list.remove_task(2)
-    # tasks = todo_list.list_tasks()
-    # for task in tasks:
-    #     print(task)
-    # pass
-     
     while True:
-        display_menu()
-        choice = input("\nEnter your choice (1-5): ")
-        
-        match choice:
+        match ui.display_menu():
             case '1':
-                tasks = todo_list.list_tasks()
-                if not tasks:
-                    print("No tasks found.")
-                else:
-                    print("\nYour Tasks:")
-                    for task in tasks:
-                        print(task)
+                ui.view()
                         
             case '2':
                 description = input("Enter task description: ")
-                if description.strip():
-                    todo_list.add_task(description)
-                    print("Task added successfully.")
-                else:
-                    print("Description cannot be empty.")
+                ui.add(description)
                     
             case '3':
                 try:
                     task_id = int(input("Enter task ID to mark as completed: "))
-                    if todo_list.mark_completed(task_id):
-                        print("Task marked as completed.")
-                    else:
-                        print("Task not found.")
+                    ui.complet(task_id)
                 except ValueError:
                     print("Invalid ID. Please enter a number.")
                     
             case '4':
                 try:
                     task_id = int(input("Enter task ID to remove: "))
-                    if todo_list.remove_task(task_id):
-                        print("Task removed successfully.")
-                    else:
-                        print("Task not found.")
+                    ui.remove(task_id)
                 except ValueError:
                     print("Invalid ID. Please enter a number.")
             
             case '5':
+                try:
+                    task_id = int(input("Enter task ID to chage priority: "))
+                    ui.new_priority(task_id)
+                except ValueError:
+                    print("Invalid ID. Please enter a number.")
+            
+            case '6':
                 print("Goodbye!")
                 break
             

@@ -5,9 +5,9 @@ class TodoList:
     def __init__(self):
         self.tasks = []
         
-    def add_task(self, description: str):
+    def add_task(self, description: str, priority: str = "normal", category: str = "general"):
         task_id = 1 if not self.tasks else max(t.task_id for t in self.tasks) + 1
-        new_task = Task(task_id, description)
+        new_task = Task(task_id, description, priority=priority, category=category)
         self.tasks.append(new_task)
         return new_task
         
@@ -25,5 +25,12 @@ class TodoList:
         for task in self.tasks:
             if task.task_id == task_id:
                 task.completed = True
+                return True
+        return False
+
+    def set_priority(self, task_id: int, priority: str):
+        for task in self.tasks:
+            if task.task_id == task_id:
+                task.priority = priority
                 return True
         return False
