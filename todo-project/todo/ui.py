@@ -1,5 +1,6 @@
 from .todo_list import TodoList
 
+from . import config, database as db
 
 from rich.console import Console
 from rich.table import Table
@@ -7,13 +8,26 @@ from rich.prompt import Prompt
 
 from rich.prompt import Prompt
 from .priority import Priority
+import typer
 
 class UI:
     
     def __init__(self):
-        self.todo_list = TodoList()
+        self.todo_list = self.get_tasks()
         self.console = Console()
         
+    def get_tasks(self):
+        if config.CONFIG_FILE_PATH.exists():
+            db_path = db.get_database_path(config.CONFIG_FILE_PATH)
+        else:
+            typer.secho("Config file not found. Please run todo init", fg=typer.colors.RED)
+            raise typer.Exit(1)
+        if db_path.exists():
+            return TodoList(db_path)
+        else:
+            typer.secho("Database not found. Please run todo init", fg=typer.colors.RED)
+            raise typer.Exit(1)
+
     def display_menu(self):
         print("\n--- To-Do App ---")
         print("1. View All Tasks")
@@ -85,4 +99,14 @@ class UI:
         else:
             self.console.print("Task not found.", style="bold red")
             
-    
+    def get_tasks(self):
+        if config.CONFIG_FILE_PATH.exists():
+            db_path = db.get_database_path(config.CONFIG_FILE_PATH)
+        else:
+            typer.secho("Config file not found. Please run todo init", fg=typer.colors.RED)
+            raise typer.Exit(1)
+        if db_path.exists():
+            return TodoList(db_path)
+        else:
+            typer.secho("Database not found. Please run todo init", fg=typer.colors.RED)
+            raise typer.Exit(1)
