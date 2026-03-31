@@ -1,5 +1,7 @@
 
 
+from typing_extensions import Annotated
+
 import typer
 from .ui import UI
 from . import config, ERRORS, database as db
@@ -8,10 +10,8 @@ from pathlib import Path
 app = typer.Typer()
 
 @app.command()
-def init(
-    db_path = typer.Option(
-    str(config.DEFAULT_DB_FILE_PATH),
-    prompt="TODO database location?")):
+def init(db_path: Annotated[str, typer.Option("--db-path", "-db", prompt="to-do database location?"),]=str(db.DEFAULT_DB_FILE_PATH),) -> None:
+   
         """Initialize the todo CLI application."""
         app_init_error = config.init_app(db_path)
         if app_init_error:
