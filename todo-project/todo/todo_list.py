@@ -9,6 +9,9 @@ from .responses import TodoResponse
 from .responses import DBResponse
 from . import SUCCESS, ID_ERROR
 
+from .logger import get_logger
+
+logger = get_logger(__name__)
 
 class TodoList:
     
@@ -17,7 +20,7 @@ class TodoList:
         response = self._db_handler.get_task_list()
         self._tasks:Dict[int, Task] = {task.task_id: task for task in response.data}
         self._next_id = 1 if not self._tasks else max(self._tasks.keys()) + 1
-        # self.load_from_file()
+        logger.info(f"TodoList initialized with {len(self._tasks)} tasks.")
         
     def add_task(self, description: str, priority: str = "normal", category: str = "general")-> TodoResponse:
         task_id = self._next_id
@@ -42,6 +45,7 @@ class TodoList:
             response = self._db_handler.save_task_list(list(self._tasks.values()))
             if response.error == SUCCESS:
                 return TodoResponse(removed_task, response.error)
+        logger.warning(f"Failed to remove task ID {task_id}: Not found.")
         return TodoResponse(None, ID_ERROR)
     
     def mark_completed(self, task_id: int)->TodoResponse:
@@ -51,6 +55,8 @@ class TodoList:
             response = self._db_handler.save_task_list(list(self._tasks.values()))
             if response.error == SUCCESS:
                 return TodoResponse(task, response.error)
+        
+        logger.warning(f"Failed to mark task ID {task_id} as completed: Not found.")
         return TodoResponse(None, ID_ERROR)
 
     def set_priority(self, task_id: int, priority: str)->TodoResponse:
@@ -60,5 +66,6 @@ class TodoList:
             response = self._db_handler.save_task_list(list(self._tasks.values()))
             if response.error == SUCCESS:
                 return TodoResponse(task, response.error)
+        logger.warning(f"Failed to set priority for task ID {task_id}: Not found.")
         return TodoResponse(None, ID_ERROR)
     

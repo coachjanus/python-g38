@@ -1,0 +1,29 @@
+{
+    "version": 1,
+    "disable_existing_loggers": false,
+    "formatters": {
+        "standard": {
+            "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        }
+    },
+    "filters": {
+        "module_filter": {
+            "()": "todo.logger.ModuleFilter",
+            "ignore_modules": ["todo.cli", "todo.ui"]
+        }
+    },
+    "handlers": {
+        "file": {
+            "class": "logging.FileHandler",
+            "filename": "",
+            "formatter": "standard",
+            "filters": ["module_filter"]
+        }
+    },
+    "loggers": {
+        "": {
+            "handlers": ["file"],
+            "level": "INFO"
+        }
+    }
+}
