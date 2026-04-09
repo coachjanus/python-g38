@@ -56,23 +56,25 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">class UI:
     
-    def __init__(self):
+    def __init__(self) -&gt; None:
         self.todo_list = self.get_tasks()
         self.console = Console()
         
-    def get_tasks(self):
+    def get_tasks(self) -&gt; TodoList:
         if config.CONFIG_FILE_PATH.exists():
             db_path = db.get_database_path(config.CONFIG_FILE_PATH)
         else:
+            logger.error(&#34;Initialization failed: Config file not found.&#34;)
             typer.secho(&#34;Config file not found. Please run todo init&#34;, fg=typer.colors.RED)
             raise typer.Exit(1)
         if db_path.exists():
             return TodoList(db_path)
         else:
+            logger.error(&#34;Initialization failed: Database not found at designated path.&#34;)
             typer.secho(&#34;Database not found. Please run todo init&#34;, fg=typer.colors.RED)
             raise typer.Exit(1)
-
-    def display_menu(self):
+    
+    def display_menu(self) -&gt; str:
         print(&#34;\n--- To-Do App ---&#34;)
         print(&#34;1. View All Tasks&#34;)
         print(&#34;2. Add New Task&#34;)
@@ -80,16 +82,17 @@ el.replaceWith(d);
         print(&#34;4. Remove Task&#34;)
         print(&#34;5. Change priority&#34;)
         print(&#34;6. Exit&#34;)
+        
         return input(&#34;\nEnter your choice (1-6): &#34;)
     
-    def view(self):
+    def view(self) -&gt; None:
         &#34;&#34;&#34;View all tasks&#34;&#34;&#34;
         tasks = self.todo_list.list_tasks()
         
-        if not tasks:
+        if not tasks.data:
             self.console.print(&#34;No tasks found.&#34;, style=&#34;yellow&#34;)
             return
-        
+            
         table = Table(title=&#34;Your Tasks&#34;)
         
         table.add_column(&#34;ID&#34;, justify=&#34;right&#34;, style=&#34;cyan&#34;, no_wrap=True)
@@ -98,68 +101,76 @@ el.replaceWith(d);
         table.add_column(&#34;Category&#34;, style=&#34;blue&#34;)
         table.add_column(&#34;Description&#34;, style=&#34;green&#34;)
         
-        for task in tasks:
+        for task in tasks.data:
             status = chr(10060) if task.completed else &#34; &#34;
+
             table.add_row(str(task.task_id), f&#34;[{status}]&#34;, task.priority.upper(), task.category, task.description)
             
         self.console.print(table)
+        
+    def get_all_task(self) -&gt; None:
+        response = self.todo_list.get_tasks()
+        if response.error != SUCCESS:
+            typer.secho(f&#34;Fetching tasks failed with {ERRORS[response.error]}&#34;, fg=typer.colors.RED)
+            raise typer.Exit(1)
+        else:
+            if len(response.data) == 0:
+                typer.secho(f&#34;There are no tasks in the todo list&#34;, fg=typer.colors.RED)
+                # raise typer.Exit(1)
+            self.show(response.data)
     
-    def add(self, description: str, priority: str = &#34;normal&#34;, category: str = &#34;general&#34;):
+    def add(self, description: str, priority: str = &#34;normal&#34;, category: str = &#34;general&#34;) -&gt; None:
         &#34;&#34;&#34;Add a new task&#34;&#34;&#34;
         if description.strip():
-            self.todo_list.add_task(description, priority=priority, category=category)
+            response = self.todo_list.add_task(description, priority=priority, category=category)
+            if response.error != SUCCESS:
+                typer.secho(f&#34;Failed to add task: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
             self.console.print(&#34;Task added successfully.&#34;, style=&#34;bold green&#34;)
         else:
             self.console.print(&#34;Description cannot be empty.&#34;, style=&#34;bold red&#34;)
-    
-    def complet(self, task_id):
-        &#34;&#34;&#34;Mark a task as completed&#34;&#34;&#34;
-        if self.todo_list.mark_completed(task_id):
-            self.console.print(&#34;Task marked as completed.&#34;, style=&#34;bold green&#34;)
-        else:
-            self.console.print(&#34;Task not found.&#34;, style=&#34;bold red&#34;)
-    
-    def remove(self, task_id):
-        &#34;&#34;&#34;Remove a task&#34;&#34;&#34;
-        if self.todo_list.remove_task(task_id):
-            self.console.print(&#34;Task removed successfully.&#34;, style=&#34;bold green&#34;)
-        else:
-            self.console.print(&#34;Task not found.&#34;, style=&#34;bold red&#34;)
 
+    
+    
+    def complete(self, task_id: int) -&gt; None:
+        &#34;&#34;&#34;Mark a task as completed&#34;&#34;&#34;
+        response = self.todo_list.mark_completed(task_id)
+        if response.error != SUCCESS:
+            typer.secho(f&#34;Failed to mark task as completed: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
+        else:
+            self.console.print(&#34;Task marked as completed.&#34;, style=&#34;bold green&#34;)
+
+
+    def remove(self, task_id: int) -&gt; None:
+        &#34;&#34;&#34;Remove a task&#34;&#34;&#34;
+        response = self.todo_list.remove_task(task_id)
+        if response.error != SUCCESS:
+            typer.secho(f&#34;Failed to remove task: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
+        else:
+            self.console.print(&#34;Task removed successfully.&#34;, style=&#34;bold green&#34;)
+    
     @staticmethod
-    def join_priority():
+    def join_priority() -&gt; str:
         res = &#34;&#34;
         for priority in Priority:
             res += f&#34; {priority.value}: {priority.name}&#34;
         return res
     
-    def choose_priority(self):
+    def choose_priority(self) -&gt; str:
         return Prompt.ask(&#34;Coose priority: &#34; + UI.join_priority(), default=Priority.NORMAL)
     
-    def new_priority(self, task_id):
+    def new_priority(self, task_id: int) -&gt; None:
         priority = self.choose_priority()
-        if self.todo_list.set_priority(task_id, Priority(int(priority)).name):
-            self.console.print(&#34;Task changed priority.&#34;, style=&#34;bold green&#34;)
+        response = self.todo_list.set_priority(task_id, Priority(int(priority)).name)
+        if response.error != SUCCESS:
+            typer.secho(f&#34;Failed to set priority: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
         else:
-            self.console.print(&#34;Task not found.&#34;, style=&#34;bold red&#34;)
-            
-    def get_tasks(self):
-        if config.CONFIG_FILE_PATH.exists():
-            db_path = db.get_database_path(config.CONFIG_FILE_PATH)
-        else:
-            typer.secho(&#34;Config file not found. Please run todo init&#34;, fg=typer.colors.RED)
-            raise typer.Exit(1)
-        if db_path.exists():
-            return TodoList(db_path)
-        else:
-            typer.secho(&#34;Database not found. Please run todo init&#34;, fg=typer.colors.RED)
-            raise typer.Exit(1)</code></pre>
+            self.console.print(&#34;Task changed priority.&#34;, style=&#34;bold green&#34;)</code></pre>
 </details>
 <div class="desc"></div>
 <h3>Static methods</h3>
 <dl>
 <dt id="todo.ui.UI.join_priority"><code class="name flex">
-<span>def <span class="ident">join_priority</span></span>(<span>)</span>
+<span>def <span class="ident">join_priority</span></span>(<span>) ‑> str</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -167,7 +178,7 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">@staticmethod
-def join_priority():
+def join_priority() -&gt; str:
     res = &#34;&#34;
     for priority in Priority:
         res += f&#34; {priority.value}: {priority.name}&#34;
@@ -179,17 +190,19 @@ def join_priority():
 <h3>Methods</h3>
 <dl>
 <dt id="todo.ui.UI.add"><code class="name flex">
-<span>def <span class="ident">add</span></span>(<span>self, description: str, priority: str = 'normal', category: str = 'general')</span>
+<span>def <span class="ident">add</span></span>(<span>self, description: str, priority: str = 'normal', category: str = 'general') ‑> None</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def add(self, description: str, priority: str = &#34;normal&#34;, category: str = &#34;general&#34;):
+<pre><code class="python">def add(self, description: str, priority: str = &#34;normal&#34;, category: str = &#34;general&#34;) -&gt; None:
     &#34;&#34;&#34;Add a new task&#34;&#34;&#34;
     if description.strip():
-        self.todo_list.add_task(description, priority=priority, category=category)
+        response = self.todo_list.add_task(description, priority=priority, category=category)
+        if response.error != SUCCESS:
+            typer.secho(f&#34;Failed to add task: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
         self.console.print(&#34;Task added successfully.&#34;, style=&#34;bold green&#34;)
     else:
         self.console.print(&#34;Description cannot be empty.&#34;, style=&#34;bold red&#34;)</code></pre>
@@ -197,44 +210,45 @@ def join_priority():
 <div class="desc"><p>Add a new task</p></div>
 </dd>
 <dt id="todo.ui.UI.choose_priority"><code class="name flex">
-<span>def <span class="ident">choose_priority</span></span>(<span>self)</span>
+<span>def <span class="ident">choose_priority</span></span>(<span>self) ‑> str</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def choose_priority(self):
+<pre><code class="python">def choose_priority(self) -&gt; str:
     return Prompt.ask(&#34;Coose priority: &#34; + UI.join_priority(), default=Priority.NORMAL)</code></pre>
 </details>
 <div class="desc"></div>
 </dd>
-<dt id="todo.ui.UI.complet"><code class="name flex">
-<span>def <span class="ident">complet</span></span>(<span>self, task_id)</span>
+<dt id="todo.ui.UI.complete"><code class="name flex">
+<span>def <span class="ident">complete</span></span>(<span>self, task_id: int) ‑> None</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def complet(self, task_id):
+<pre><code class="python">def complete(self, task_id: int) -&gt; None:
     &#34;&#34;&#34;Mark a task as completed&#34;&#34;&#34;
-    if self.todo_list.mark_completed(task_id):
-        self.console.print(&#34;Task marked as completed.&#34;, style=&#34;bold green&#34;)
+    response = self.todo_list.mark_completed(task_id)
+    if response.error != SUCCESS:
+        typer.secho(f&#34;Failed to mark task as completed: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
     else:
-        self.console.print(&#34;Task not found.&#34;, style=&#34;bold red&#34;)</code></pre>
+        self.console.print(&#34;Task marked as completed.&#34;, style=&#34;bold green&#34;)</code></pre>
 </details>
 <div class="desc"><p>Mark a task as completed</p></div>
 </dd>
 <dt id="todo.ui.UI.display_menu"><code class="name flex">
-<span>def <span class="ident">display_menu</span></span>(<span>self)</span>
+<span>def <span class="ident">display_menu</span></span>(<span>self) ‑> str</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def display_menu(self):
+<pre><code class="python">def display_menu(self) -&gt; str:
     print(&#34;\n--- To-Do App ---&#34;)
     print(&#34;1. View All Tasks&#34;)
     print(&#34;2. Add New Task&#34;)
@@ -242,82 +256,108 @@ def join_priority():
     print(&#34;4. Remove Task&#34;)
     print(&#34;5. Change priority&#34;)
     print(&#34;6. Exit&#34;)
+    
     return input(&#34;\nEnter your choice (1-6): &#34;)</code></pre>
 </details>
 <div class="desc"></div>
 </dd>
-<dt id="todo.ui.UI.get_tasks"><code class="name flex">
-<span>def <span class="ident">get_tasks</span></span>(<span>self)</span>
+<dt id="todo.ui.UI.get_all_task"><code class="name flex">
+<span>def <span class="ident">get_all_task</span></span>(<span>self) ‑> None</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def get_tasks(self):
+<pre><code class="python">def get_all_task(self) -&gt; None:
+    response = self.todo_list.get_tasks()
+    if response.error != SUCCESS:
+        typer.secho(f&#34;Fetching tasks failed with {ERRORS[response.error]}&#34;, fg=typer.colors.RED)
+        raise typer.Exit(1)
+    else:
+        if len(response.data) == 0:
+            typer.secho(f&#34;There are no tasks in the todo list&#34;, fg=typer.colors.RED)
+            # raise typer.Exit(1)
+        self.show(response.data)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="todo.ui.UI.get_tasks"><code class="name flex">
+<span>def <span class="ident">get_tasks</span></span>(<span>self) ‑> <a title="todo.todo_list.TodoList" href="todo_list.html#todo.todo_list.TodoList">TodoList</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_tasks(self) -&gt; TodoList:
     if config.CONFIG_FILE_PATH.exists():
         db_path = db.get_database_path(config.CONFIG_FILE_PATH)
     else:
+        logger.error(&#34;Initialization failed: Config file not found.&#34;)
         typer.secho(&#34;Config file not found. Please run todo init&#34;, fg=typer.colors.RED)
         raise typer.Exit(1)
     if db_path.exists():
         return TodoList(db_path)
     else:
+        logger.error(&#34;Initialization failed: Database not found at designated path.&#34;)
         typer.secho(&#34;Database not found. Please run todo init&#34;, fg=typer.colors.RED)
         raise typer.Exit(1)</code></pre>
 </details>
 <div class="desc"></div>
 </dd>
 <dt id="todo.ui.UI.new_priority"><code class="name flex">
-<span>def <span class="ident">new_priority</span></span>(<span>self, task_id)</span>
+<span>def <span class="ident">new_priority</span></span>(<span>self, task_id: int) ‑> None</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def new_priority(self, task_id):
+<pre><code class="python">def new_priority(self, task_id: int) -&gt; None:
     priority = self.choose_priority()
-    if self.todo_list.set_priority(task_id, Priority(int(priority)).name):
-        self.console.print(&#34;Task changed priority.&#34;, style=&#34;bold green&#34;)
+    response = self.todo_list.set_priority(task_id, Priority(int(priority)).name)
+    if response.error != SUCCESS:
+        typer.secho(f&#34;Failed to set priority: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
     else:
-        self.console.print(&#34;Task not found.&#34;, style=&#34;bold red&#34;)</code></pre>
+        self.console.print(&#34;Task changed priority.&#34;, style=&#34;bold green&#34;)</code></pre>
 </details>
 <div class="desc"></div>
 </dd>
 <dt id="todo.ui.UI.remove"><code class="name flex">
-<span>def <span class="ident">remove</span></span>(<span>self, task_id)</span>
+<span>def <span class="ident">remove</span></span>(<span>self, task_id: int) ‑> None</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def remove(self, task_id):
+<pre><code class="python">def remove(self, task_id: int) -&gt; None:
     &#34;&#34;&#34;Remove a task&#34;&#34;&#34;
-    if self.todo_list.remove_task(task_id):
-        self.console.print(&#34;Task removed successfully.&#34;, style=&#34;bold green&#34;)
+    response = self.todo_list.remove_task(task_id)
+    if response.error != SUCCESS:
+        typer.secho(f&#34;Failed to remove task: {ERRORS.get(response.error, &#39;unknown error&#39;)}&#34;, fg=typer.colors.RED)
     else:
-        self.console.print(&#34;Task not found.&#34;, style=&#34;bold red&#34;)</code></pre>
+        self.console.print(&#34;Task removed successfully.&#34;, style=&#34;bold green&#34;)</code></pre>
 </details>
 <div class="desc"><p>Remove a task</p></div>
 </dd>
 <dt id="todo.ui.UI.view"><code class="name flex">
-<span>def <span class="ident">view</span></span>(<span>self)</span>
+<span>def <span class="ident">view</span></span>(<span>self) ‑> None</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def view(self):
+<pre><code class="python">def view(self) -&gt; None:
     &#34;&#34;&#34;View all tasks&#34;&#34;&#34;
     tasks = self.todo_list.list_tasks()
     
-    if not tasks:
+    if not tasks.data:
         self.console.print(&#34;No tasks found.&#34;, style=&#34;yellow&#34;)
         return
-    
+        
     table = Table(title=&#34;Your Tasks&#34;)
     
     table.add_column(&#34;ID&#34;, justify=&#34;right&#34;, style=&#34;cyan&#34;, no_wrap=True)
@@ -326,8 +366,9 @@ def join_priority():
     table.add_column(&#34;Category&#34;, style=&#34;blue&#34;)
     table.add_column(&#34;Description&#34;, style=&#34;green&#34;)
     
-    for task in tasks:
+    for task in tasks.data:
         status = chr(10060) if task.completed else &#34; &#34;
+
         table.add_row(str(task.task_id), f&#34;[{status}]&#34;, task.priority.upper(), task.category, task.description)
         
     self.console.print(table)</code></pre>
@@ -356,8 +397,9 @@ def join_priority():
 <ul class="two-column">
 <li><code><a title="todo.ui.UI.add" href="#todo.ui.UI.add">add</a></code></li>
 <li><code><a title="todo.ui.UI.choose_priority" href="#todo.ui.UI.choose_priority">choose_priority</a></code></li>
-<li><code><a title="todo.ui.UI.complet" href="#todo.ui.UI.complet">complet</a></code></li>
+<li><code><a title="todo.ui.UI.complete" href="#todo.ui.UI.complete">complete</a></code></li>
 <li><code><a title="todo.ui.UI.display_menu" href="#todo.ui.UI.display_menu">display_menu</a></code></li>
+<li><code><a title="todo.ui.UI.get_all_task" href="#todo.ui.UI.get_all_task">get_all_task</a></code></li>
 <li><code><a title="todo.ui.UI.get_tasks" href="#todo.ui.UI.get_tasks">get_tasks</a></code></li>
 <li><code><a title="todo.ui.UI.join_priority" href="#todo.ui.UI.join_priority">join_priority</a></code></li>
 <li><code><a title="todo.ui.UI.new_priority" href="#todo.ui.UI.new_priority">new_priority</a></code></li>

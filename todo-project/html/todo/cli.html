@@ -42,6 +42,98 @@ el.replaceWith(d);
 <section>
 </section>
 <section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="todo.cli.init"><code class="name flex">
+<span>def <span class="ident">init</span></span>(<span>db_path: Annotated[str, <typer.models.OptionInfo object at 0x7f16594ee5d0>] = '/home/janus/.janus_todo.json') ‑> None</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@app.command()
+def init(
+    db_path: Annotated[
+        str, 
+        typer.Option(&#34;--db-path&#34;, &#34;-db&#34;, prompt=&#34;TODO database location?&#34;)
+    ] = str(config.DEFAULT_DB_FILE_PATH),
+) -&gt; None:
+
+    
+    app_init_error = config.init_app(db_path)
+    
+    if app_init_error:
+        logger.error(f&#34;Creating config file failed with {ERRORS[app_init_error]}&#34;)
+        typer.secho(f&#34;Creating config file failed with {ERRORS[app_init_error]}&#34;, fg=typer.colors.RED)
+        raise typer.Exit(1)
+    
+    db_init_error = db.init_database(Path(db_path))
+    if db_init_error:
+        logger.error(f&#34;Creating database failed with {ERRORS[db_init_error]}&#34;)
+        typer.secho(f&#34;Creating database failed with {ERRORS[db_init_error]}&#34;, fg=typer.colors.RED)
+        raise typer.Exit(1)
+    
+    logger.info(f&#34;Database initialized successfully mapping to {db_path}&#34;)
+    typer.secho(f&#34;The todo database is {db_path}&#34;, fg=typer.colors.GREEN)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="todo.cli.run"><code class="name flex">
+<span>def <span class="ident">run</span></span>(<span>) ‑> None</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@app.command()
+def run() -&gt; None:
+    &#34;&#34;&#34;Main application entry point for the todo CLI.&#34;&#34;&#34;
+    logger.info(&#34;Starting interactive UI session.&#34;)
+    ui = UI()
+        
+    while True:
+        
+        choice = ui.display_menu()
+        
+        match choice:
+            case &#39;1&#39;:
+                ui.view()
+                
+            case &#39;2&#39;:
+                description = input(&#34;Enter task description: &#34;)
+
+                ui.add(description)
+                    
+            case &#39;3&#39;:
+                try:
+                    task_id = int(input(&#34;Enter task ID to mark as completed: &#34;))
+                    ui.complete(task_id)
+                except ValueError:
+                    print(&#34;Invalid ID. Please enter a number.&#34;)
+                    
+            case &#39;4&#39;:
+                try:
+                    task_id = int(input(&#34;Enter task ID to remove: &#34;))
+                    ui.remove(task_id)
+                except ValueError:
+                    print(&#34;Invalid ID. Please enter a number.&#34;)
+            
+            case &#39;5&#39;:
+                task_id = int(input(&#34;Enter task ID to change priority: &#34;))
+                ui.new_priority(task_id)
+
+            case &#39;6&#39;:
+                logger.info(&#34;Exiting interactive UI session safely.&#34;)
+                print(&#34;Goodbye!&#34;)
+                break
+            case _:
+                print(&#34;Invalid choice. Please enter a number between 1 and 5.&#34;)</code></pre>
+</details>
+<div class="desc"><p>Main application entry point for the todo CLI.</p></div>
+</dd>
+</dl>
 </section>
 <section>
 </section>
@@ -54,6 +146,12 @@ el.replaceWith(d);
 <li><h3>Super-module</h3>
 <ul>
 <li><code><a title="todo" href="index.html">todo</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="todo.cli.init" href="#todo.cli.init">init</a></code></li>
+<li><code><a title="todo.cli.run" href="#todo.cli.run">run</a></code></li>
 </ul>
 </li>
 </ul>

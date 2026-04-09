@@ -55,21 +55,27 @@ el.replaceWith(d);
 <pre><code class="python">def get_logger(module_name: str) -&gt; logging.Logger:
     &#34;&#34;&#34;Configures and returns a centralized logger mapping to todo.log.&#34;&#34;&#34;
     logger = logging.getLogger(module_name)
-    logger.setLevel(logging.INFO)
-    # Prevent attaching multiple handlers if instantiated repetitively
-    if not logger.handlers:
+
+    # Prevent attaching multiple handlers if instantiated repetitively 
+    if not getattr(logger, &#34;_config_loaded&#34;, False):
         config_dir_path = Path(typer.get_app_dir(__app_name__))
         log_file = config_dir_path / &#34;todo.log&#34;
-    try:
-        # Ensure the config directory exists before placing the log
-        config_dir_path.mkdir(exist_ok=True)
-        file_handler = logging.FileHandler(log_file)
-        formatter = logging.Formatter(&#34;%(asctime)s - %(name)s - %(levelname)s - %(message)s&#34; )
-        file_handler.setFormatter(formatter)
-        file_handler.addFilter(ModuleFilter())
-        logger.addHandler(file_handler)
-    except OSError:
-        pass # Simple soft-fail if OS bounds block file I/O for logs
+        try:
+            # Ensure the config directory exists before placing the log
+            config_dir_path.mkdir(exist_ok=True)
+            
+            config_path = Path(__file__).parent / &#34;logging_config.json&#34;
+            with config_path.open(&#34;r&#34;) as f:
+                config_dict = json.load(f)
+                
+            config_dict[&#34;handlers&#34;][&#34;file&#34;][&#34;filename&#34;] = str(log_file)
+            
+            logging.config.dictConfig(config_dict)
+            logger._config_loaded = True
+        except OSError:
+            # Simple soft-fail if OS bounds block file I/O for logs
+            pass 
+
     return logger</code></pre>
 </details>
 <div class="desc"><p>Configures and returns a centralized logger mapping to todo.log.</p></div>

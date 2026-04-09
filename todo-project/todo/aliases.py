@@ -1,10 +1,5 @@
-"""aliases.py:"""
+from typing import List, Dict, Any, TypeAlias, Union
 
-from typing import Any, Dict, List
-from typing import TypeAlias
+TodoListDict:TypeAlias = List[Dict[str, Any]]
 
-# TodoListDict
-TodoListDict: TypeAlias = List[Dict[str, Any]]
-
-# List[str]
-StrList: TypeAlias = List[str]
+DictStr: TypeAlias = Union[Dict[str, Any], None]

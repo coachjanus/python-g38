@@ -94,7 +94,7 @@ el.replaceWith(d);
 </dd>
 <dt id="todo.responses.TodoResponse"><code class="flex name class">
 <span>class <span class="ident">TodoResponse</span></span>
-<span>(</span><span>data: Dict[str, Any], error: int)</span>
+<span>(</span><span>data: Dict[str, Any] | None, error: int)</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -102,7 +102,7 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class TodoResponse(NamedTuple):
-    data: Dict[str, Any]
+    data: DictStr
     error: int</code></pre>
 </details>
 <div class="desc"><p>TodoResponse(data, error)</p></div>
@@ -112,14 +112,14 @@ el.replaceWith(d);
 </ul>
 <h3>Instance variables</h3>
 <dl>
-<dt id="todo.responses.TodoResponse.data"><code class="name">var <span class="ident">data</span> : Dict[str, Any]</code></dt>
+<dt id="todo.responses.TodoResponse.data"><code class="name">var <span class="ident">data</span> : Dict[str, Any] | None</code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class TodoResponse(NamedTuple):
-    data: Dict[str, Any]
+    data: DictStr
     error: int</code></pre>
 </details>
 <div class="desc"><p>Alias for field number 0</p></div>
@@ -131,7 +131,7 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class TodoResponse(NamedTuple):
-    data: Dict[str, Any]
+    data: DictStr
     error: int</code></pre>
 </details>
 <div class="desc"><p>Alias for field number 1</p></div>

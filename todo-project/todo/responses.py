@@ -1,10 +1,13 @@
-from typing import Any, Dict, NamedTuple
-from .aliases import TodoListDict
+
+from todo.aliases import TodoListDict, DictStr
+from typing import NamedTuple
 
 class DBResponse(NamedTuple):
     data: TodoListDict
     error: int
-
+    
 class TodoResponse(NamedTuple):
-    data: Dict[str, Any]
+    data: DictStr
     error: int
+
+

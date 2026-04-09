@@ -48,7 +48,7 @@ el.replaceWith(d);
 <dl>
 <dt id="todo.task.Task"><code class="flex name class">
 <span>class <span class="ident">Task</span></span>
-<span>(</span><span>task_id,<br>description,<br>completed=False,<br>priority: str = 'normal',<br>category: str = 'general')</span>
+<span>(</span><span>task_id: Annotated[int, '<a title="todo.task.Task" href="#todo.task.Task">Task</a> ID'],<br>description: Annotated[str, '<a title="todo.task.Task" href="#todo.task.Task">Task</a> description'],<br>completed: Annotated[bool, 'Completion status'] = False,<br>priority: Annotated[str, 'Priority level'] = 'normal',<br>category: Annotated[str, '<a title="todo.task.Task" href="#todo.task.Task">Task</a> category'] = 'general')</span>
 </code></dt>
 <dd>
 <details class="source">
@@ -57,41 +57,41 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">class Task:
     
-    def __init__(self, task_id, description, completed=False, priority: str = &#34;normal&#34;, category:str = &#34;general&#34;):
+    def __init__(self, task_id: Annotated[int, &#34;Task ID&#34;], description: Annotated[str, &#34;Task description&#34;], completed: Annotated[bool, &#34;Completion status&#34;] = False, priority: Annotated[str, &#34;Priority level&#34;] = &#34;normal&#34;, category: Annotated[str, &#34;Task category&#34;] = &#34;general&#34;) -&gt; None:
         self.task_id = task_id
         self.description = description
         self.completed = completed
         self.priority = priority
         self.category = category
         
-    def to_dict(self):
+    def to_dict(self) -&gt; dict:
         return {
-        &#34;task_id&#34;: self.task_id,
-        &#34;description&#34;: self.description,
-        &#34;completed&#34;: self.completed,
-        &#34;priority&#34;: self.priority,
-        &#34;category&#34;: self.category
+            &#34;task_id&#34;: self.task_id,
+            &#34;description&#34;: self.description,
+            &#34;completed&#34;: self.completed,
+            &#34;priority&#34;: self.priority,
+            &#34;category&#34;: self.category
         }
     
     @classmethod
-    def from_dict(cls, data: dict):
+    def from_dict(cls, data: dict) -&gt; &#39;Task&#39;:
         return cls(
-        task_id=data[&#34;task_id&#34;],
-        description=data[&#34;description&#34;],
-        completed=data.get(&#34;completed&#34;, False),
-        priority=data.get(&#34;priority&#34;, &#34;normal&#34;),
-        category=data.get(&#34;category&#34;, &#34;general&#34;)
+            task_id=data[&#34;task_id&#34;],
+            description=data[&#34;description&#34;],
+            completed=data.get(&#34;completed&#34;, False),
+            priority=data.get(&#34;priority&#34;, &#34;normal&#34;),
+            category=data.get(&#34;category&#34;, &#34;general&#34;)
         )
     
-    def __str__(self):
+    def __str__(self) -&gt; str:
         status = &#34;[x]&#34; if self.completed else &#34;[ ]&#34;
-        return  f&#34;{self.task_id}. {status} [{self.priority.upper()}] ({self.category}) {self.description}&#34;</code></pre>
+        return f&#34;{self.task_id}. {status} [{self.priority.upper()}] ({self.category}) {self.description}&#34;</code></pre>
 </details>
 <div class="desc"></div>
 <h3>Static methods</h3>
 <dl>
 <dt id="todo.task.Task.from_dict"><code class="name flex">
-<span>def <span class="ident">from_dict</span></span>(<span>data: dict)</span>
+<span>def <span class="ident">from_dict</span></span>(<span>data: dict) ‑> <a title="todo.task.Task" href="#todo.task.Task">Task</a></span>
 </code></dt>
 <dd>
 <div class="desc"></div>
@@ -100,20 +100,20 @@ el.replaceWith(d);
 <h3>Methods</h3>
 <dl>
 <dt id="todo.task.Task.to_dict"><code class="name flex">
-<span>def <span class="ident">to_dict</span></span>(<span>self)</span>
+<span>def <span class="ident">to_dict</span></span>(<span>self) ‑> dict</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def to_dict(self):
+<pre><code class="python">def to_dict(self) -&gt; dict:
     return {
-    &#34;task_id&#34;: self.task_id,
-    &#34;description&#34;: self.description,
-    &#34;completed&#34;: self.completed,
-    &#34;priority&#34;: self.priority,
-    &#34;category&#34;: self.category
+        &#34;task_id&#34;: self.task_id,
+        &#34;description&#34;: self.description,
+        &#34;completed&#34;: self.completed,
+        &#34;priority&#34;: self.priority,
+        &#34;category&#34;: self.category
     }</code></pre>
 </details>
 <div class="desc"></div>

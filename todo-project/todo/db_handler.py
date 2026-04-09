@@ -6,8 +6,6 @@ from .responses import DBResponse
 
 from .task import Task 
 from typing import List, Annotated
-from .aliases import TodoListDict
-
 from .logger import get_logger
 
 logger = get_logger(__name__)
@@ -22,7 +20,7 @@ class DBHandler:
     def __init__(self, db_path: Annotated[Path, "Path object mapping to the JSON database location"]) -> None:
         self._db_path = db_path
         
-    def save_task_list(self, todo_list: Annotated[TodoListDict, "List of Task objects to be committed to JSON store"]) -> DBResponse:
+    def save_task_list(self, todo_list: Annotated[List[Task], "List of Task objects to be committed to JSON store"]) -> DBResponse:
         """Saves the task list to the JSON database."""
         try:
             with self._db_path.open("w") as db:
@@ -30,7 +28,7 @@ class DBHandler:
             logger.info("Task list successfully saved to database.")
             return DBResponse(todo_list, SUCCESS)
         except OSError as e:
-            logger.error("Failed to save task list to database.")
+            logger.error(f"Write error while saving task list: {e}")
             return DBResponse(todo_list, DB_WRITE_ERROR)
     
     def get_task_list(self) -> DBResponse:
@@ -40,11 +38,11 @@ class DBHandler:
                 data = json.load(db)
                 try:
                     tasks = [Task.from_dict(item) for item in data]
-                    logger.info(f"Successfully retrieved {len(tasks)} tasks from database.") 
+                    logger.info("Task list successfully read from database.")
                     return DBResponse(tasks, SUCCESS)
                 except json.JSONDecodeError as e:
                     logger.error(f"JSON Decode Error retrieving database: {e}")
                     return DBResponse([], JSON_ERROR)
         except OSError as e:
-            logger.error(f"OSError occurred while reading database: {e}")   
+            logger.error(f"Read error while retrieving task list: {e}")
             return DBResponse([], DB_READ_ERROR)

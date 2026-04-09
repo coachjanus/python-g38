@@ -20,3 +20,12 @@ ERRORS = {
     DB_WRITE_ERROR: "database write error",
     ID_ERROR: "to-do id error",
 }
+
+MESSAGES = {
+    SUCCESS: "operation successful",
+    ERRORS[DIR_ERROR]: "config directory error",
+    ERRORS[FILE_ERROR]: "config file error",
+    ERRORS[DB_READ_ERROR]: "database read error",
+    ERRORS[DB_WRITE_ERROR]: "database write error",
+    ERRORS[ID_ERROR]: "to-do id error",
+}

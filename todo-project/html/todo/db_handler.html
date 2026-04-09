@@ -68,7 +68,7 @@ el.replaceWith(d);
     def __init__(self, db_path: Annotated[Path, &#34;Path object mapping to the JSON database location&#34;]) -&gt; None:
         self._db_path = db_path
         
-    def save_task_list(self, todo_list: Annotated[TodoListDict, &#34;List of Task objects to be committed to JSON store&#34;]) -&gt; DBResponse:
+    def save_task_list(self, todo_list: Annotated[List[Task], &#34;List of Task objects to be committed to JSON store&#34;]) -&gt; DBResponse:
         &#34;&#34;&#34;Saves the task list to the JSON database.&#34;&#34;&#34;
         try:
             with self._db_path.open(&#34;w&#34;) as db:
@@ -76,7 +76,7 @@ el.replaceWith(d);
             logger.info(&#34;Task list successfully saved to database.&#34;)
             return DBResponse(todo_list, SUCCESS)
         except OSError as e:
-            logger.error(&#34;Failed to save task list to database.&#34;)
+            logger.error(f&#34;Write error while saving task list: {e}&#34;)
             return DBResponse(todo_list, DB_WRITE_ERROR)
     
     def get_task_list(self) -&gt; DBResponse:
@@ -86,13 +86,13 @@ el.replaceWith(d);
                 data = json.load(db)
                 try:
                     tasks = [Task.from_dict(item) for item in data]
-                    logger.info(f&#34;Successfully retrieved {len(tasks)} tasks from database.&#34;) 
+                    logger.info(&#34;Task list successfully read from database.&#34;)
                     return DBResponse(tasks, SUCCESS)
                 except json.JSONDecodeError as e:
                     logger.error(f&#34;JSON Decode Error retrieving database: {e}&#34;)
                     return DBResponse([], JSON_ERROR)
         except OSError as e:
-            logger.error(f&#34;OSError occurred while reading database: {e}&#34;)   
+            logger.error(f&#34;Read error while retrieving task list: {e}&#34;)
             return DBResponse([], DB_READ_ERROR)</code></pre>
 </details>
 <div class="desc"><p>Handles JSON storage I/O and disk-write exceptions.</p></div>
@@ -113,26 +113,26 @@ el.replaceWith(d);
             data = json.load(db)
             try:
                 tasks = [Task.from_dict(item) for item in data]
-                logger.info(f&#34;Successfully retrieved {len(tasks)} tasks from database.&#34;) 
+                logger.info(&#34;Task list successfully read from database.&#34;)
                 return DBResponse(tasks, SUCCESS)
             except json.JSONDecodeError as e:
                 logger.error(f&#34;JSON Decode Error retrieving database: {e}&#34;)
                 return DBResponse([], JSON_ERROR)
     except OSError as e:
-        logger.error(f&#34;OSError occurred while reading database: {e}&#34;)   
+        logger.error(f&#34;Read error while retrieving task list: {e}&#34;)
         return DBResponse([], DB_READ_ERROR)</code></pre>
 </details>
 <div class="desc"><p>Retrieves the task list from the JSON database.</p></div>
 </dd>
 <dt id="todo.db_handler.DBHandler.save_task_list"><code class="name flex">
-<span>def <span class="ident">save_task_list</span></span>(<span>self,<br>todo_list: Annotated[List[Dict[str, Any]], 'List of Task objects to be committed to JSON store']) ‑> <a title="todo.responses.DBResponse" href="responses.html#todo.responses.DBResponse">DBResponse</a></span>
+<span>def <span class="ident">save_task_list</span></span>(<span>self,<br>todo_list: Annotated[List[<a title="todo.task.Task" href="task.html#todo.task.Task">Task</a>], 'List of Task objects to be committed to JSON store']) ‑> <a title="todo.responses.DBResponse" href="responses.html#todo.responses.DBResponse">DBResponse</a></span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def save_task_list(self, todo_list: Annotated[TodoListDict, &#34;List of Task objects to be committed to JSON store&#34;]) -&gt; DBResponse:
+<pre><code class="python">def save_task_list(self, todo_list: Annotated[List[Task], &#34;List of Task objects to be committed to JSON store&#34;]) -&gt; DBResponse:
     &#34;&#34;&#34;Saves the task list to the JSON database.&#34;&#34;&#34;
     try:
         with self._db_path.open(&#34;w&#34;) as db:
@@ -140,7 +140,7 @@ el.replaceWith(d);
         logger.info(&#34;Task list successfully saved to database.&#34;)
         return DBResponse(todo_list, SUCCESS)
     except OSError as e:
-        logger.error(&#34;Failed to save task list to database.&#34;)
+        logger.error(f&#34;Write error while saving task list: {e}&#34;)
         return DBResponse(todo_list, DB_WRITE_ERROR)</code></pre>
 </details>
 <div class="desc"><p>Saves the task list to the JSON database.</p></div>
