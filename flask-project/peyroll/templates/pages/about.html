@@ -1,7 +1,12 @@
+<!-- flask-project/payroll/templates/pages/about.html -->
+<!-- <h1>About Page</h1> -->
 {% extends 'base.html' %}
 {% block header %}
-    <h1>About Page</h1>
+  <h2>{% block title %}About Page{% endblock title %}</h2>
 {% endblock header %}
+
 {% block content %}
-    <p>This is the About Page.</p>
-{% endblock content %}     
+  <p>
+	Visit the <a href="{{ url_for('pages.home') }}">Home page</a>.
+  </p>
+{% endblock content %}
