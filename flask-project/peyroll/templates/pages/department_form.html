@@ -11,6 +11,7 @@
 <div class="card shadow-sm mx-auto" style="max-width: 600px; border-radius: .5rem;">
   <div class="card-body p-4">
     <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
       <div class="mb-3">
         <label for="name" class="form-label fw-semibold">Department Name</label>
         <input type="text" class="form-control" id="name" name="name" value="{{ department.name if department else '' }}" required placeholder="e.g. Engineering">

@@ -11,6 +11,7 @@
 <div class="card shadow-sm mx-auto" style="max-width: 600px; border-radius: .5rem;">
   <div class="card-body p-4">
     <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
       <div class="mb-4">
         <label for="role_name" class="form-label fw-semibold">Role Name</label>
         <input type="text" class="form-control" id="role_name" name="role_name" value="{{ role.role_name if role else '' }}" required placeholder="e.g. Admin, Manager, User">

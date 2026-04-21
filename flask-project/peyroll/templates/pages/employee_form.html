@@ -11,6 +11,7 @@
 <div class="card shadow-sm mx-auto" style="max-width: 600px; border-radius: .5rem;">
   <div class="card-body p-4">
     <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
       <div class="row mb-3">
         <div class="col-md-6">
           <label for="first_name" class="form-label fw-semibold">First Name</label>

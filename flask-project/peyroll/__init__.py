@@ -1,8 +1,14 @@
 import os
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
 
 db = SQLAlchemy()
+login_manager = LoginManager()
+csrf = CSRFProtect()
+login_manager.login_view = 'auth.login'
+login_manager.login_message_category = 'info'
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -28,9 +34,17 @@ def create_app(test_config=None):
 
     # Initialize the extension with the app
     db.init_app(app)
+    login_manager.init_app(app)
+    csrf.init_app(app)
     
-    from peyroll import pages, models
+    from peyroll.models import User
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
+    
+    from peyroll import pages, auth, models
     app.register_blueprint(pages.bp)
+    app.register_blueprint(auth.bp)
 
     # Create database tables
     with app.app_context():
